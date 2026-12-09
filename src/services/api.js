@@ -25,7 +25,8 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://projectbackend-1-5xgn.onrender.com/api",
+  baseURL: import.meta.env.VITE_API_URL ||
+    "https://projectbackend-1-5xgn.onrender.com/api",
 
   withCredentials: true,
 

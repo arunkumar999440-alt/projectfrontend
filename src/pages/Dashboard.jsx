@@ -1,352 +1,179 @@
-
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
-function Dashboard() {
+const emptyForm = {
+  title: "",
+  author: "",
+  isbn: "",
+  category: "",
+  description: "",
+  image: "",
+  copies: 1
+};
+
+export default function Dashboard() {
+  const { user } = useAuth();
   const [books, setBooks] = useState([]);
-  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
 
-  const [form, setForm] = useState({
-    title: "",
-    author: "",
-    isbn: "",
-    category: "",
-    description: "",
-    image: "",
-    copies: 1
-  });
-
-  const fetchDashboard = async () => {
+  const fetchBooks = async () => {
+    setLoading(true);
+    setError("");
     try {
-      setLoading(true);
-      setError("");
-
-      const [userResponse, booksResponse] = await Promise.all([
-        api.get("/auth/me"),
-        api.get("/books")
-      ]);
-
-      setUser(userResponse.data.user);
-      setBooks(booksResponse.data.books || []);
-
+      const response = await api.get("/books", { params: { limit: 100 } });
+      setBooks(response.data.books || []);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to load dashboard"
-      );
+      setError(err.response?.data?.message || "Unable to load dashboard");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchDashboard();
+    fetchBooks();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setForm(emptyForm);
+  };
+
+  const submitBook = async (event) => {
+    event.preventDefault();
+    setError("");
+    setMessage("");
+
+    try {
+      const payload = { ...form, copies: Number(form.copies) };
+      const response = editingId
+        ? await api.put(`/books/${editingId}`, payload)
+        : await api.post("/books", payload);
+
+      setMessage(response.data.message);
+      resetForm();
+      await fetchBooks();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to save book");
+    }
+  };
+
+  const editBook = (book) => {
+    setEditingId(book._id);
     setForm({
-      ...form,
-      [name]: value
+      title: book.title,
+      author: book.author,
+      isbn: book.isbn,
+      category: book.category,
+      description: book.description || "",
+      image: book.image || "",
+      copies: book.copies
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleAddBook = async (e) => {
-    e.preventDefault();
-
+  const deleteBook = async (book) => {
+    if (!window.confirm(`Delete "${book.title}"?`)) return;
+    setError("");
+    setMessage("");
     try {
-      setMessage("");
-      setError("");
-
-      const bookData = {
-        ...form,
-        copies: Number(form.copies)
-      };
-
-      const response = await api.post("/books", bookData);
-
+      const response = await api.delete(`/books/${book._id}`);
       setMessage(response.data.message);
-
-      setForm({
-        title: "",
-        author: "",
-        isbn: "",
-        category: "",
-        description: "",
-        image: "",
-        copies: 1
-      });
-
-      await fetchDashboard();
-
+      await fetchBooks();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to add book"
-      );
+      setError(err.response?.data?.message || "Unable to delete book");
     }
   };
 
-  const handleDeleteBook = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this book?"
-    );
-
-    if (!confirmDelete) return;
-
-    try {
-      setMessage("");
-      setError("");
-
-      const response = await api.delete(`/books/${id}`);
-
-      setMessage(response.data.message);
-
-      await fetchDashboard();
-
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        "Unable to delete book"
-      );
-    }
-  };
-
-  if (loading) {
-    return (
-      <p className="text-center mt-10">
-        Loading dashboard...
-      </p>
-    );
-  }
-
-  if (error && !user) {
-    return (
-      <p className="text-center text-red-600 mt-10">
-        {error}
-      </p>
-    );
-  }
+  const totalCopies = books.reduce((total, book) => total + (book.copies || 0), 0);
+  const availableCopies = books.reduce((total, book) => total + (book.availableCopies || 0), 0);
 
   return (
-    <div className="max-w-6xl mx-auto p-6">
-
-      <h1 className="text-3xl font-bold text-blue-950">
-        Library Dashboard
-      </h1>
-
-      <p className="text-gray-500 mt-2">
-        Welcome, {user?.name}
-      </p>
-
-      {/* Statistics */}
-
-      <div className="grid md:grid-cols-3 gap-5 mt-8">
-
-        <div className="bg-white shadow rounded-xl p-6">
-          <p className="text-gray-500">Total Books</p>
-          <h2 className="text-3xl font-bold text-blue-700">
-            {books.length}
-          </h2>
+    <main className="mx-auto min-h-[70vh] max-w-6xl px-6 py-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-semibold text-blue-700">{user?.role === "admin" ? "Admin workspace" : "Member workspace"}</p>
+          <h1 className="mt-1 text-3xl font-bold text-slate-900">Welcome, {user?.name}</h1>
         </div>
-
-        <div className="bg-white shadow rounded-xl p-6">
-          <p className="text-gray-500">Total Copies</p>
-          <h2 className="text-3xl font-bold text-green-600">
-            {books.reduce(
-              (total, book) => total + book.copies, 0
-            )}
-          </h2>
-        </div>
-
-        <div className="bg-white shadow rounded-xl p-6">
-          <p className="text-gray-500">Available Copies</p>
-          <h2 className="text-3xl font-bold text-purple-600">
-            {books.reduce(
-              (total, book) => total + book.availableCopies, 0
-            )}
-          </h2>
-        </div>
-
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold capitalize text-slate-600">{user?.role}</span>
       </div>
 
-      {message && (
-        <p className="bg-green-100 text-green-700 p-3 rounded mt-6">
-          {message}
-        </p>
-      )}
+      {message && <p className="mt-6 rounded-lg border border-emerald-100 bg-emerald-50 p-3 text-emerald-700">{message}</p>}
+      {error && <p className="mt-6 rounded-lg border border-red-100 bg-red-50 p-3 text-red-700">{error}</p>}
 
-      {error && (
-        <p className="bg-red-100 text-red-700 p-3 rounded mt-6">
-          {error}
-        </p>
-      )}
+      <section className="mt-8 grid gap-4 sm:grid-cols-3">
+        {[
+          ["Total titles", books.length, "text-blue-700"],
+          ["Total copies", totalCopies, "text-emerald-700"],
+          ["Available copies", availableCopies, "text-violet-700"]
+        ].map(([label, value, color]) => (
+          <div key={label} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className={`mt-2 text-3xl font-bold ${color}`}>{loading ? "..." : value}</p>
+          </div>
+        ))}
+      </section>
 
-      {/* Admin Book Management */}
-
-      {user?.role === "admin" ? (
-
-        <div className="mt-10">
-
-          <h2 className="text-2xl font-bold mb-5">
-            Add New Book
-          </h2>
-
-          <form
-            onSubmit={handleAddBook}
-            className="bg-white shadow rounded-xl p-6 grid md:grid-cols-2 gap-4"
-          >
-
-            <input
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="Book Title"
-              className="border p-3 rounded"
-              required
-            />
-
-            <input
-              name="author"
-              value={form.author}
-              onChange={handleChange}
-              placeholder="Author"
-              className="border p-3 rounded"
-              required
-            />
-
-            <input
-              name="isbn"
-              value={form.isbn}
-              onChange={handleChange}
-              placeholder="ISBN"
-              className="border p-3 rounded"
-              required
-            />
-
-            <input
-              name="category"
-              value={form.category}
-              onChange={handleChange}
-              placeholder="Category"
-              className="border p-3 rounded"
-              required
-            />
-
-            <input
-              name="copies"
-              type="number"
-              min="1"
-              value={form.copies}
-              onChange={handleChange}
-              placeholder="Number of Copies"
-              className="border p-3 rounded"
-              required
-            />
-
-            <input
-              name="image"
-              value={form.image}
-              onChange={handleChange}
-              placeholder="Image URL (optional)"
-              className="border p-3 rounded"
-            />
-
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Book Description"
-              className="border p-3 rounded md:col-span-2"
-            />
-
-            <button
-              type="submit"
-              className="bg-blue-700 text-white p-3 rounded-lg hover:bg-blue-800 md:col-span-2"
-            >
-              Add Book
-            </button>
-
+      {user?.role === "admin" && (
+        <section className="mt-10 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-slate-900">{editingId ? "Edit book" : "Add a new book"}</h2>
+            {editingId && <button type="button" onClick={resetForm} className="text-sm font-semibold text-slate-500">Cancel</button>}
+          </div>
+          <form onSubmit={submitBook} className="mt-5 grid gap-4 md:grid-cols-2">
+            {[
+              ["title", "Book title"],
+              ["author", "Author"],
+              ["isbn", "ISBN"],
+              ["category", "Category"],
+              ["image", "Cover image URL (optional)"],
+              ["copies", "Number of copies"]
+            ].map(([name, placeholder]) => (
+              <input key={name} name={name} type={name === "copies" ? "number" : "text"} min={name === "copies" ? 1 : undefined} value={form[name]} onChange={handleChange} placeholder={placeholder} aria-label={placeholder} required={name !== "image"} className="rounded-lg border border-slate-200 px-3 py-3" />
+            ))}
+            <textarea name="description" value={form.description} onChange={handleChange} placeholder="Book description" aria-label="Book description" className="min-h-24 rounded-lg border border-slate-200 px-3 py-3 md:col-span-2" />
+            <button type="submit" className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 md:col-span-2">{editingId ? "Save changes" : "Add book"}</button>
           </form>
-
-        </div>
-
-      ) : (
-        <p className="mt-8 text-orange-600">
-          You have member access. Only an admin can add or delete books.
-        </p>
+        </section>
       )}
 
-      {/* Book List */}
-
-      <div className="mt-12">
-
-        <h2 className="text-2xl font-bold mb-5">
-          Manage Books
-        </h2>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-          {books.map((book) => (
-
-            <div
-              key={book._id}
-              className="bg-white shadow rounded-xl p-5"
-            >
-
-              <h3 className="text-xl font-bold">
-                {book.title}
-              </h3>
-
-              <p className="text-gray-500 mt-1">
-                {book.author}
-              </p>
-
-              <p className="text-sm mt-2">
-                ISBN: {book.isbn}
-              </p>
-
-              <p className="text-sm">
-                Category: {book.category}
-              </p>
-
-              <p className="text-sm mt-2">
-                Copies: {book.copies}
-              </p>
-
-              <p className="text-green-600 text-sm">
-                Available: {book.availableCopies}
-              </p>
-
-              {user?.role === "admin" && (
-                <button
-                  onClick={() => handleDeleteBook(book._id)}
-                  className="bg-red-600 text-white px-4 py-2 rounded mt-4 hover:bg-red-700"
-                >
-                  Delete Book
-                </button>
-              )}
-
-            </div>
-
-          ))}
-
-        </div>
-
-        {books.length === 0 && (
-          <p className="text-gray-500">
-            No books available. Add your first book!
-          </p>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-slate-900">{user?.role === "admin" ? "Manage books" : "Library catalog"}</h2>
+        {loading ? (
+          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{[1,2,3].map((item) => <div key={item} className="h-44 animate-pulse rounded-xl bg-slate-100" />)}</div>
+        ) : books.length === 0 ? (
+          <div className="mt-5 rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+            No books are available yet.
+          </div>
+        ) : (
+          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {books.map((book) => (
+              <article key={book._id} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase text-blue-700">{book.category}</p>
+                <h3 className="mt-2 text-lg font-bold text-slate-900">{book.title}</h3>
+                <p className="text-sm text-slate-500">{book.author}</p>
+                <p className="mt-3 text-sm text-slate-600">ISBN: {book.isbn}</p>
+                <p className="mt-1 text-sm font-semibold text-emerald-700">{book.availableCopies} available of {book.copies}</p>
+                {user?.role === "admin" && (
+                  <div className="mt-4 flex gap-2">
+                    <button type="button" onClick={() => editBook(book)} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">Edit</button>
+                    <button type="button" onClick={() => deleteBook(book)} className="rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete</button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
         )}
-
-      </div>
-
-    </div>
+      </section>
+    </main>
   );
 }
-
-export default Dashboard;

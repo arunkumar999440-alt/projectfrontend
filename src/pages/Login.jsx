@@ -2,10 +2,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import { Eye, EyeOff } from "lucide-react";
 
 function Login() {
 
   const navigate = useNavigate();
+  const { login } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
 
   const [userData, setUserdata] = useState({
     email: "",
@@ -23,6 +28,7 @@ function Login() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setError("");
 
     try {
       setLoading(true);
@@ -32,18 +38,13 @@ function Login() {
         userData
       );
 
-      console.log(response.data);
-
-      alert("Login successful!");
+      login(response.data.user);
 
       navigate("/dashboard");
 
     } catch (error) {
 
-      alert(
-        error.response?.data?.message ||
-        "Login failed"
-      );
+      setError(error.response?.data?.message || "Login failed");
 
     } finally {
       setLoading(false);
@@ -78,16 +79,21 @@ function Login() {
           />
 
           <label>Password</label>
-
+          <div className="relative">
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             name="password"
             placeholder="Enter your password"
             value={userData.password}
             onChange={handleChange}
             required
-            className="w-full border p-3 rounded-lg mt-2 mb-5"
+            className="w-full border p-3 pr-12 rounded-lg mt-2 mb-5"
           />
+          <button type="button" aria-label="Toggle password visibility" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-5 text-gray-500">
+            {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
+          </button>
+          </div>
+          {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
           <button
             type="submit"

@@ -2,10 +2,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Register() {
 
   const navigate = useNavigate();
+  const { login } = useAuth();
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
 
   const [userData, setUserdata] = useState({
     name: "",
@@ -24,6 +28,11 @@ function Register() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setError("");
+    if (userData.password !== confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -33,18 +42,13 @@ function Register() {
         userData
       );
 
-      console.log(response.data);
-
-      alert("Registration successful!");
+      login(response.data.user);
 
       navigate("/dashboard");
 
     } catch (error) {
 
-      alert(
-        error.response?.data?.message ||
-        "Registration failed"
-      );
+      setError(error.response?.data?.message || "Registration failed");
 
     } finally {
       setLoading(false);
@@ -92,6 +96,17 @@ function Register() {
             minLength={8}
             className="w-full border p-3 rounded-lg mb-5"
           />
+          <input
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirm your password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            required
+            minLength={8}
+            className="w-full border p-3 rounded-lg mb-5"
+          />
+          {error && <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{error}</p>}
 
           <button
             type="submit"

@@ -1,6 +1,8 @@
+import { Link } from "react-router-dom";
+
 function BookCard({ book }) {
   return (
-    <div className="bg-white rounded-xl shadow-md p-4 hover:shadow-xl">
+    <Link to={`/books/${book._id}`} className="group bg-white rounded-xl border border-slate-100 shadow-sm p-4 hover:-translate-y-1 hover:shadow-lg transition">
 
       {book.image ? (
         <img
@@ -32,7 +34,7 @@ function BookCard({ book }) {
           : "Out of Stock"}
       </p>
 
-    </div>
+    </Link>
   );
 }
 
