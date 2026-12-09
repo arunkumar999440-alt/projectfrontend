@@ -13,7 +13,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "https://projectbackend-1-5xgn.onrender.com",
   withCredentials: true,
   headers: {
     "Content-Type": "application/json"
