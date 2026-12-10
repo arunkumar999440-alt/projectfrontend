@@ -51,6 +51,9 @@ import Books from "./pages/Books";
 import Login from"./pages/Login";
 import BookDetails from "./pages/BookDetails";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Transactions from "./pages/Transactions";
+import MyBorrowed from "./pages/MyBorrowed";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -67,6 +70,9 @@ function App() {
         } />
         <Route path="/books" element={<Books />} />
         <Route path="/books/:id" element={<BookDetails />} />
+        <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+        <Route path="/borrowed" element={<ProtectedRoute><MyBorrowed /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

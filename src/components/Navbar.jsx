@@ -42,7 +42,12 @@ function Navbar() {
           <NavLink to="/" className={linkClass} onClick={() => setOpen(false)}>Home</NavLink>
           <NavLink to="/books" className={linkClass} onClick={() => setOpen(false)}>Books</NavLink>
           {user && (
-            <NavLink to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</NavLink>
+            <>
+              <NavLink to="/dashboard" className={linkClass} onClick={() => setOpen(false)}>Dashboard</NavLink>
+              <NavLink to="/transactions" className={linkClass} onClick={() => setOpen(false)}>Transactions</NavLink>
+              {user.role !== "admin" && <NavLink to="/borrowed" className={linkClass} onClick={() => setOpen(false)}>Borrowed</NavLink>}
+              <NavLink to="/profile" className={linkClass} onClick={() => setOpen(false)}>Profile</NavLink>
+            </>
           )}
           {user ? (
             <button type="button" onClick={handleLogout} className="rounded-lg border border-white/20 px-4 py-2 text-sm font-semibold hover:bg-white/10">

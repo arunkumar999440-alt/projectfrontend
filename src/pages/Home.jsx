@@ -28,7 +28,6 @@ function Home() {
             <p className="mt-5 max-w-xl text-lg leading-8 text-slate-600">Browse the catalog, check availability, and manage the collection from one modern library workspace.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/books" className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800">Explore books</Link>
-              <Link to="/register" className="rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-blue-700 hover:border-blue-300">Create account</Link>
             </div>
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white p-8 shadow-xl shadow-slate-200/50">
