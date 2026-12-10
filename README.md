@@ -1,16 +1,28 @@
-# React + Vite
+# Library Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React and Vite frontend for the library inventory and member workflows.
 
-Currently, two official plugins are available:
+## Development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Set `VITE_API_URL` to the backend origin or its `/api` URL if using a backend other than the configured deployment. The frontend sends API requests with credentials so the HTTP-only session cookie is included.
 
-## React Compiler
+```bash
+npm install
+npm run dev
+npm run lint
+npm run build
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Backend and sample data
 
-## Expanding the ESLint configuration
+Configure `MONGO_URI`, `JWT_SECRET`, and `CLIENT_URL` in the backend environment. `CLIENT_URL` may contain local and deployed frontend origins separated by `|` or commas. The deployed Vercel origin is also allowed by the backend.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+To insert the built-in sample books into the configured database:
+
+```bash
+cd ../backend
+npm install
+npm run seed
+```
+
+The seed is safe to run more than once. It preserves existing inventory and transaction records, uses the current admin as creator when available, and does not create a default admin account.

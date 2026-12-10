@@ -135,9 +135,9 @@ export default function Dashboard() {
           <h2 className="text-xl font-bold">{editingId ? "Edit book" : "Add a new book"}</h2>
           <form onSubmit={handleSubmit} className="mt-5 grid gap-4 md:grid-cols-2">
             {[
-              ["title","Book title","text"],["author","Author","text"],["isbn","ISBN","text"],["category","Category","text"],
+              ["title","Book title","text"],["author","Author","text"],["isbn","ISBN (optional)","text"],["category","Category","text"],
               ["publisher","Publisher","text"],["publishedYear","Published year","number"],["image","Cover image URL","url"],["copies","Physical copies","number"],["price","Price","number"]
-            ].map(([name, label, type]) => <label key={name} className="text-sm font-semibold">{label}<input name={name} type={type} min={type === "number" ? 0 : undefined} value={form[name]} onChange={(event) => setForm((current) => ({ ...current, [name]: event.target.value }))} required={["title","author","isbn","category","copies"].includes(name)} className="mt-1 w-full rounded-lg border p-3"/></label>)}
+            ].map(([name, label, type]) => <label key={name} className="text-sm font-semibold">{label}<input name={name} type={type} min={type === "number" ? 0 : undefined} value={form[name]} onChange={(event) => setForm((current) => ({ ...current, [name]: event.target.value }))} required={["title","author","category","copies"].includes(name)} className="mt-1 w-full rounded-lg border p-3"/></label>)}
             <label className="text-sm font-semibold md:col-span-2">Description<textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} className="mt-1 min-h-24 w-full rounded-lg border p-3"/></label>
             <button type="submit" className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white md:col-span-2">{editingId ? "Save changes" : "Add book"}</button>
           </form>

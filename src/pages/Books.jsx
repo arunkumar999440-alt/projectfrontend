@@ -9,9 +9,16 @@ function Books() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [categories, setCategories] = useState([]);
   const [sort, setSort] = useState("newest");
   const [pagination, setPagination] = useState({ page: 1, pages: 1 });
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    api.get("/books/categories")
+      .then((response) => setCategories(response.data.categories || []))
+      .catch((error) => setError(error.response?.data?.message || "Unable to load book categories"));
+  }, []);
 
   useEffect(() => {
     const timeout = window.setTimeout(async () => {
@@ -32,8 +39,6 @@ function Books() {
 
     return () => window.clearTimeout(timeout);
   }, [search, category, sort, page]);
-
-  const categories = [...new Set(books.map((book) => book.category).filter(Boolean))];
 
   return (
     <div className="max-w-6xl mx-auto p-8">

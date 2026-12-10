@@ -25,7 +25,7 @@ export default function Transactions() {
   const filtered = rows.filter((row) => {
     if (type !== "all" && row.transactionType !== type) return false;
     const haystack = `${row.member?.name || ""} ${row.book?.title || ""}`.toLowerCase();
-    return haystack.includes(search.toLower());
+    return haystack.includes(search.toLowerCase());
   });
 
   return (
